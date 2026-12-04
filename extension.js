@@ -135,9 +135,15 @@ class TrafficIndicator {
     this.settings = null
     this.monitor.stop()
     this.monitor = null
+    this.label.destroy()
+    this.positionLabel.destroy()
     this.button.destroy()
     this.regionButtons.clear()
-    this.minus = this.plus = this.positionLabel = this.button = this.label = null
+    this.minus = null
+    this.plus = null
+    this.positionLabel = null
+    this.button = null
+    this.label = null
   }
 }
 

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
 /* global imports */
 const { Gio, GLib } = imports.gi
-const ByteArray = imports.byteArray
 const priority = GLib.PRIORITY_DEFAULT
 
 function operation(object, method, finish, ...args) {
@@ -68,7 +67,7 @@ async function stream(path, cancel, update) {
   )
   try {
     // HTTP/1.0 streams the JSON body until EOF without chunk framing.
-    const request = ByteArray.fromString(
+    const request = new TextEncoder().encode(
       'GET /traffic HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'
     )
     await operation(
