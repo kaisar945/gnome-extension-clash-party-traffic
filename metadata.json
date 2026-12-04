@@ -1,0 +1,8 @@
+{
+  "uuid": "clash-party-traffic@kaisar945.github.io",
+  "name": "Clash Party Traffic",
+  "description": "Show live Mihomo upload and download rates in the top bar. Requires Clash Party running locally. Click the rates to adjust their position.",
+  "url": "https://github.com/kaisar945/gnome-extension-clash-party-traffic",
+  "shell-version": ["42"],
+  "settings-schema": "org.gnome.shell.extensions.clash-party-traffic"
+}

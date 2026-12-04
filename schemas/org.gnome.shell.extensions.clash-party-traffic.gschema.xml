@@ -1,0 +1,12 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.clash-party-traffic" path="/org/gnome/shell/extensions/clash-party-traffic/">
+    <key name="region" type="s">
+      <choices><choice value="left"/><choice value="center"/><choice value="right"/></choices>
+      <default>'right'</default>
+    </key>
+    <key name="position" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+    </key>
+  </schema>
+</schemalist>
