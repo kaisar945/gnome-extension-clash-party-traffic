@@ -10,6 +10,10 @@ From this directory, run `gnome-extensions pack --force --extra-source=traffic.j
 
 Each push builds the extension and checks the ZIP with shexli. Open the [Package extension workflow](https://github.com/kaisar945/gnome-extension-clash-party-traffic/actions/workflows/package.yml), select the run for your commit, and download `clash-party-traffic` under **Artifacts**. Extract the downloaded archive to get the installable `.shell-extension.zip`.
 
+## Releases
+
+Update `version-name` in `metadata.json` (for example, `1.0.1`) and push to `main`. After the package passes its checks, GitHub Actions publishes the ZIP on the [Releases page](https://github.com/kaisar945/gnome-extension-clash-party-traffic/releases) with a matching `v1.0.1` tag. Use a new major.minor.patch version for each release.
+
 ## License
 
 GNU General Public License, version 3. See [LICENSE](LICENSE).
