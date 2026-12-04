@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
 /* global imports */
-const { Clutter, St } = imports.gi
+const { Clutter, GLib, St } = imports.gi
 const Main = imports.ui.main
 const PanelMenu = imports.ui.panelMenu
 const PopupMenu = imports.ui.popupMenu
@@ -34,6 +34,11 @@ class TrafficIndicator {
       }
     })
     this.monitor.start()
+    // Other panel clients can reorder existing children without adding or removing one.
+    this.positionCheck = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+      this.moveIndicator()
+      return GLib.SOURCE_CONTINUE
+    })
   }
 
   placeIndicator() {
@@ -121,7 +126,7 @@ class TrafficIndicator {
       if (box.get_child_at_index(index) === actor) return
       box.set_child_at_index(actor, index)
     } else {
-      parent.remove_child(actor)
+      parent?.remove_child(actor)
       box.insert_child_at_index(actor, index)
     }
     if (wasOpen) {
@@ -131,6 +136,8 @@ class TrafficIndicator {
   }
 
   disable() {
+    GLib.source_remove(this.positionCheck)
+    this.positionCheck = 0
     this.settings.disconnect(this.settingsChanged)
     this.settings = null
     this.monitor.stop()

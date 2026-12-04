@@ -3,7 +3,7 @@
   "name": "Clash Party Traffic",
   "description": "Show live Mihomo upload and download rates in the top bar. Requires Clash Party running locally. Click the rates to adjust their position.",
   "url": "https://github.com/kaisar945/gnome-extension-clash-party-traffic",
-  "version-name": "1.0.0",
+  "version-name": "1.0.1",
   "shell-version": ["42"],
   "settings-schema": "org.gnome.shell.extensions.clash-party-traffic"
 }
