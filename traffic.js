@@ -15,9 +15,15 @@ function operation(object, method, finish, ...args) {
   })
 }
 
-async function socketPaths(directory, cancel) {
-  const uid = new Gio.Credentials().get_unix_user()
-  const pattern = new RegExp(`^mihomo-party-${uid}-[0-9]+\\.sock$`)
+function isSkippableDirectoryError(error) {
+  return [
+    Gio.IOErrorEnum.NOT_FOUND,
+    Gio.IOErrorEnum.NOT_DIRECTORY,
+    Gio.IOErrorEnum.PERMISSION_DENIED
+  ].some((code) => error?.matches?.(Gio.IOErrorEnum, code))
+}
+
+async function directorySocketPaths(directory, pattern, uid, cancel) {
   const entries = await operation(
     Gio.File.new_for_path(directory),
     'enumerate_children_async',
@@ -51,10 +57,36 @@ async function socketPaths(directory, cancel) {
   } finally {
     await operation(entries, 'close_async', 'close_finish', priority, null)
   }
-  sockets.sort(
-    (a, b) => b.get_attribute_uint64('time::modified') - a.get_attribute_uint64('time::modified')
-  )
-  return sockets.map((info) => GLib.build_filenamev([directory, info.get_name()]))
+  return sockets.map((info) => ({
+    path: GLib.build_filenamev([directory, info.get_name()]),
+    modified: info.get_attribute_uint64('time::modified')
+  }))
+}
+
+async function discoverSocketPaths(legacyDirectory, cancel) {
+  const uid = new Gio.Credentials().get_unix_user()
+  const sources = [
+    {
+      directory: legacyDirectory,
+      pattern: new RegExp(`^mihomo-party-${uid}-[0-9]+\\.sock$`)
+    },
+    {
+      directory: GLib.build_filenamev(['/run/clash-party', `core-${uid}`]),
+      pattern: /^mihomo-[0-9a-f]{32}\.sock$/
+    }
+  ]
+  const sockets = []
+  for (const { directory, pattern } of sources) {
+    try {
+      sockets.push(...(await directorySocketPaths(directory, pattern, uid, cancel)))
+    } catch (error) {
+      if (!cancel.is_cancelled() && !isSkippableDirectoryError(error)) {
+        console.warn(`Clash Party Traffic: ${error.message}`)
+      }
+    }
+  }
+  sockets.sort((a, b) => b.modified - a.modified)
+  return sockets.map((socket) => socket.path)
 }
 
 async function stream(path, cancel, update) {
@@ -102,16 +134,16 @@ async function stream(path, cancel, update) {
 // Exported for GNOME Shell's legacy module loader.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 var TrafficMonitor = class TrafficMonitor {
-  constructor(update, directory = '/tmp') {
+  constructor(update, legacyDirectory = '/tmp') {
     this.update = update
-    this.directory = directory
+    this.legacyDirectory = legacyDirectory
     this.cancel = new Gio.Cancellable()
     this.retry = 0
   }
 
   async start() {
     try {
-      for (const path of await socketPaths(this.directory, this.cancel)) {
+      for (const path of await discoverSocketPaths(this.legacyDirectory, this.cancel)) {
         if (this.cancel.is_cancelled()) return
         try {
           await stream(path, this.cancel, this.update)

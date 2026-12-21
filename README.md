@@ -2,7 +2,7 @@
 
 A GNOME Shell 42 extension that shows live upload and download rates reported by a running Clash Party instance. Click the rates to select the panel region and position. The indicator hides when the core disconnects and reconnects automatically.
 
-The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s Unix socket using GJS and Gio. It requires no Python runtime or network controller port.
+The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s Unix sockets using GJS and Gio. It supports both direct cores under `/tmp` and the systemd helper sockets under `/run/clash-party/core-<uid>`. It requires no Python runtime or network controller port.
 
 ## Build and install
 
