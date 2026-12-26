@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
-/* global imports */
-const { Gio, GLib } = imports.gi
+import Gio from 'gi://Gio'
+import GLib from 'gi://GLib'
+
 const priority = GLib.PRIORITY_DEFAULT
 
 function operation(object, method, finish, ...args) {
@@ -20,7 +20,7 @@ function isSkippableDirectoryError(error) {
     Gio.IOErrorEnum.NOT_FOUND,
     Gio.IOErrorEnum.NOT_DIRECTORY,
     Gio.IOErrorEnum.PERMISSION_DENIED
-  ].some((code) => error?.matches?.(Gio.IOErrorEnum, code))
+  ].some((code) => error.matches(Gio.IOErrorEnum, code))
 }
 
 async function directorySocketPaths(directory, pattern, uid, cancel) {
@@ -121,7 +121,7 @@ async function stream(path, cancel, update) {
     } while (header.trim())
     while (!cancel.is_cancelled()) {
       const body = await line()
-      if (body === null || cancel.is_cancelled()) return
+      if (body === null) return
       const { up, down } = JSON.parse(body)
       if (![up, down].every((rate) => Number.isFinite(rate) && rate >= 0)) return
       update([up, down])
@@ -131,9 +131,7 @@ async function stream(path, cancel, update) {
   }
 }
 
-// Exported for GNOME Shell's legacy module loader.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-var TrafficMonitor = class TrafficMonitor {
+export class TrafficMonitor {
   constructor(update, legacyDirectory = '/tmp') {
     this.update = update
     this.legacyDirectory = legacyDirectory

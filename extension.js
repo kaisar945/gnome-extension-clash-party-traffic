@@ -1,11 +1,13 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
-/* global imports */
-const { Clutter, GLib, St } = imports.gi
-const Main = imports.ui.main
-const PanelMenu = imports.ui.panelMenu
-const PopupMenu = imports.ui.popupMenu
-const ExtensionUtils = imports.misc.extensionUtils
-const extension = ExtensionUtils.getCurrentExtension()
+import Clutter from 'gi://Clutter'
+import GLib from 'gi://GLib'
+import St from 'gi://St'
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js'
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js'
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js'
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js'
+
+import { TrafficMonitor } from './traffic.js'
 
 function formatRate(bytes) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
@@ -17,15 +19,15 @@ function formatRate(bytes) {
   return `${bytes.toFixed(2)} ${units[unit]}/s`
 }
 
-class TrafficIndicator {
+export default class TrafficIndicator extends Extension {
   enable() {
-    this.settings = ExtensionUtils.getSettings()
+    this.settings = this.getSettings()
     this.placeIndicator()
     this.settingsChanged = this.settings.connect('changed', () => {
       this.syncControls()
       this.moveIndicator()
     })
-    this.monitor = new extension.imports.traffic.TrafficMonitor((rates) => {
+    this.monitor = new TrafficMonitor((rates) => {
       if (rates) {
         this.label.text = `↑ ${formatRate(rates[0])}  ↓ ${formatRate(rates[1])}`
         this.button.show()
@@ -39,6 +41,28 @@ class TrafficIndicator {
       this.moveIndicator()
       return GLib.SOURCE_CONTINUE
     })
+  }
+
+  disable() {
+    if (this.menuReopenId) {
+      GLib.source_remove(this.menuReopenId)
+      this.menuReopenId = 0
+    }
+    GLib.source_remove(this.positionCheck)
+    this.positionCheck = 0
+    this.settings.disconnect(this.settingsChanged)
+    this.settings = null
+    this.monitor.stop()
+    this.monitor = null
+    this.label.destroy()
+    this.positionLabel.destroy()
+    this.button.destroy()
+    this.regionButtons.clear()
+    this.minus = null
+    this.plus = null
+    this.positionLabel = null
+    this.button = null
+    this.label = null
   }
 
   placeIndicator() {
@@ -64,7 +88,7 @@ class TrafficIndicator {
     this.plus = this.addButton(order, 'list-add', '增加顺序', () => this.stepPosition(1))
     this.syncControls()
     Main.panel.addToStatusArea(
-      extension.uuid,
+      this.uuid,
       this.button,
       this.settings.get_int('position'),
       this.settings.get_string('region')
@@ -127,35 +151,27 @@ class TrafficIndicator {
       box.set_child_at_index(actor, index)
     } else {
       parent?.remove_child(actor)
-      box.insert_child_at_index(actor, index)
+      if (actor.get_parent() !== box)
+        box.insert_child_at_index(actor, index)
     }
-    if (wasOpen) {
-      if (!menu.isOpen) menu.open(false)
+    if (wasOpen) this.reopenMenuAfterMove(menu)
+  }
+
+  reopenMenuAfterMove(menu) {
+    if (this.menuReopenId) {
+      GLib.source_remove(this.menuReopenId)
+      this.menuReopenId = 0
+    }
+
+    menu.close(false)
+    this.button.container.get_parent()?.queue_relayout()
+    this.menuReopenId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+      this.menuReopenId = 0
+      if (!this.button || !this.button.mapped) return GLib.SOURCE_REMOVE
+      this.button.container.get_parent()?.queue_relayout()
+      menu.open(false)
       menu.actor.queue_relayout()
-    }
+      return GLib.SOURCE_REMOVE
+    })
   }
-
-  disable() {
-    GLib.source_remove(this.positionCheck)
-    this.positionCheck = 0
-    this.settings.disconnect(this.settingsChanged)
-    this.settings = null
-    this.monitor.stop()
-    this.monitor = null
-    this.label.destroy()
-    this.positionLabel.destroy()
-    this.button.destroy()
-    this.regionButtons.clear()
-    this.minus = null
-    this.plus = null
-    this.positionLabel = null
-    this.button = null
-    this.label = null
-  }
-}
-
-// GNOME Shell 42 loads this entry point by name.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function init() {
-  return new TrafficIndicator()
 }
