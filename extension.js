@@ -29,7 +29,8 @@ export default class TrafficIndicator extends Extension {
     })
     this.monitor = new TrafficMonitor((rates) => {
       if (rates) {
-        this.label.text = `↑ ${formatRate(rates[0])}  ↓ ${formatRate(rates[1])}`
+        this.uploadLabel.text = formatRate(rates[0])
+        this.downloadLabel.text = formatRate(rates[1])
         this.button.show()
       } else {
         this.button.hide()
@@ -54,7 +55,11 @@ export default class TrafficIndicator extends Extension {
     this.settings = null
     this.monitor.stop()
     this.monitor = null
-    this.label.destroy()
+    this.uploadIcon.destroy()
+    this.uploadLabel.destroy()
+    this.downloadIcon.destroy()
+    this.downloadLabel.destroy()
+    this.display.destroy()
     this.positionLabel.destroy()
     this.button.destroy()
     this.regionButtons.clear()
@@ -62,30 +67,55 @@ export default class TrafficIndicator extends Extension {
     this.plus = null
     this.positionLabel = null
     this.button = null
-    this.label = null
+    this.display = null
+    this.uploadIcon = null
+    this.uploadLabel = null
+    this.downloadIcon = null
+    this.downloadLabel = null
   }
 
   placeIndicator() {
     this.button = new PanelMenu.Button(0.5, 'Clash Party Traffic')
-    this.label = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
-    this.button.add_child(this.label)
+    this.display = new St.BoxLayout({
+      style_class: 'panel-status-indicators-box',
+      y_align: Clutter.ActorAlign.CENTER
+    })
+    this.uploadIcon = new St.Icon({
+      icon_name: 'network-transmit-symbolic',
+      style_class: 'system-status-icon',
+      accessible_name: 'Upload'
+    })
+    this.uploadLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
+    this.downloadIcon = new St.Icon({
+      icon_name: 'network-receive-symbolic',
+      style_class: 'system-status-icon',
+      accessible_name: 'Download'
+    })
+    this.downloadLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
+    this.display.add_child(this.uploadIcon)
+    this.display.add_child(this.uploadLabel)
+    this.display.add_child(this.downloadIcon)
+    this.display.add_child(this.downloadLabel)
+    this.button.add_child(this.display)
     this.regionButtons = new Map()
-    const regions = this.addRow('顶栏区域')
+    const regions = this.addRow('Panel Region')
     for (const [region, name] of [
-      ['left', '靠左'],
-      ['center', '居中'],
-      ['right', '靠右']
+      ['left', 'Left'],
+      ['center', 'Center'],
+      ['right', 'Right']
     ]) {
       const button = this.addButton(regions, `format-justify-${region}`, name, () =>
         this.settings.set_string('region', region)
       )
       this.regionButtons.set(region, button)
     }
-    const order = this.addRow('区域内顺序')
-    this.minus = this.addButton(order, 'list-remove', '减少顺序', () => this.stepPosition(-1))
+    const order = this.addRow('Position in Region')
+    this.minus = this.addButton(order, 'list-remove', 'Decrease Position', () =>
+      this.stepPosition(-1)
+    )
     this.positionLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
     order.add_child(this.positionLabel)
-    this.plus = this.addButton(order, 'list-add', '增加顺序', () => this.stepPosition(1))
+    this.plus = this.addButton(order, 'list-add', 'Increase Position', () => this.stepPosition(1))
     this.syncControls()
     Main.panel.addToStatusArea(
       this.uuid,
@@ -151,8 +181,7 @@ export default class TrafficIndicator extends Extension {
       box.set_child_at_index(actor, index)
     } else {
       parent?.remove_child(actor)
-      if (actor.get_parent() !== box)
-        box.insert_child_at_index(actor, index)
+      if (actor.get_parent() !== box) box.insert_child_at_index(actor, index)
     }
     if (wasOpen) this.reopenMenuAfterMove(menu)
   }
