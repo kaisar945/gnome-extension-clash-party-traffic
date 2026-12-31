@@ -8,10 +8,10 @@ The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s
 
 One source tree builds both variants:
 
-- GNOME Shell 42: legacy entrypoints (`dist/clash-party-traffic@kaisar945.github.io-legacy.shell-extension.zip`)
+- GNOME Shell 42–44: legacy entrypoints (`dist/clash-party-traffic@kaisar945.github.io-legacy.shell-extension.zip`)
 - GNOME Shell 45–50: ESM entrypoints (`dist/clash-party-traffic@kaisar945.github.io.shell-extension.zip`)
 
-Shared logic lives in `src/shared/`. The thin entrypoints in `src/esm/` and `src/legacy/` are bundled by `scripts/build.py`. The legacy package includes compiled GSettings schemas for GNOME Shell 42; the ESM package does not.
+Shared logic lives in `src/shared/`. The thin entrypoints in `src/esm/` and `src/legacy/` are bundled by `scripts/build.py`. The legacy package includes compiled GSettings schemas for GNOME Shell 42–44; the ESM package does not.
 
 ## Build and install
 
@@ -21,7 +21,7 @@ Each push builds both ZIPs and checks them with shexli. Open the [Package extens
 
 ## Releases
 
-Update `version-name` in `metadata.json` (for example, `1.0.1`) and push to `main`. After the packages pass their checks, GitHub Actions publishes both ZIPs on the [Releases page](https://github.com/kaisar945/gnome-extension-clash-party-traffic/releases) with a matching `v1.0.1` tag. Upload the ESM ZIP to extensions.gnome.org; the legacy ZIP is for GNOME Shell 42. Use a new major.minor.patch version for each release.
+Update `version-name` in `metadata.json` (for example, `1.0.1`) and push to `main`. After the packages pass their checks, GitHub Actions publishes both ZIPs on the [Releases page](https://github.com/kaisar945/gnome-extension-clash-party-traffic/releases) with a matching `v1.0.1` tag. Upload the ESM ZIP to extensions.gnome.org; the legacy ZIP is for GNOME Shell 42–44. Use a new major.minor.patch version for each release.
 
 ## License
 
