@@ -6,7 +6,8 @@ export default class ClashPartyTrafficExtension extends Extension {
   enable() {
     this.indicator = new TrafficIndicator({
       uuid: this.uuid,
-      settings: this.getSettings()
+      settings: this.getSettings(),
+      path: this.path
     })
     this.indicator.enable()
   }

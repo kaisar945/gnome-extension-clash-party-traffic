@@ -181,6 +181,7 @@ def pack_target(metadata, target, staging, compiled_schema, output):
             "pack",
             "--force",
             f"--extra-source={ROOT / 'LICENSE'}",
+            f"--extra-source={ROOT / 'icons'}",
             f"--out-dir={pack_dir}",
             str(staging),
         ],

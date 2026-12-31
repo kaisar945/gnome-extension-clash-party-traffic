@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
 import Clutter from 'gi://Clutter'
+import Gio from 'gi://Gio'
 import GLib from 'gi://GLib'
 import St from 'gi://St'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
@@ -17,10 +18,15 @@ function formatRate(bytes) {
   return `${bytes.toFixed(2)} ${units[unit]}/s`
 }
 
+function iconFromExtension(path, name) {
+  return Gio.FileIcon.new(Gio.File.new_for_path(GLib.build_filenamev([path, 'icons', name])))
+}
+
 export class TrafficIndicator {
-  constructor({ uuid, settings }) {
+  constructor({ uuid, settings, path }) {
     this.uuid = uuid
     this.settings = settings
+    this.path = path
   }
 
   enable() {
@@ -83,6 +89,7 @@ export class TrafficIndicator {
     this.downloadLabel = null
     this.regionButtons = null
     this.uuid = null
+    this.path = null
   }
 
   placeIndicator() {
@@ -92,13 +99,15 @@ export class TrafficIndicator {
       y_align: Clutter.ActorAlign.CENTER
     })
     this.uploadIcon = new St.Icon({
-      icon_name: 'network-transmit-symbolic',
+      gicon: iconFromExtension(this.path, 'traffic-upload-symbolic.svg'),
+      fallback_icon_name: 'network-transmit-symbolic',
       style_class: 'system-status-icon',
       accessible_name: 'Upload'
     })
     this.uploadLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
     this.downloadIcon = new St.Icon({
-      icon_name: 'network-receive-symbolic',
+      gicon: iconFromExtension(this.path, 'traffic-download-symbolic.svg'),
+      fallback_icon_name: 'network-receive-symbolic',
       style_class: 'system-status-icon',
       accessible_name: 'Download'
     })

@@ -14,7 +14,8 @@ function init() {
     enable() {
       indicator = new TrafficIndicator({
         uuid: extension.uuid,
-        settings: ExtensionUtils.getSettings()
+        settings: ExtensionUtils.getSettings(),
+        path: extension.path
       })
       indicator.enable()
     },
