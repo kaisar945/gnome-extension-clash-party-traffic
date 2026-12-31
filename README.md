@@ -1,18 +1,27 @@
 # Clash Party Traffic
 
-A GNOME Shell extension for GNOME Shell 45 through 50 that shows live upload and download rates reported by a running Clash Party instance. Click the rates to select the panel region and position. The indicator hides when the core disconnects and reconnects automatically.
+A GNOME Shell extension that shows live upload and download rates reported by a running Clash Party instance. Click the rates to select the panel region and position. The indicator hides when the core disconnects and reconnects automatically.
 
 The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s Unix sockets using GJS and Gio. It supports both direct cores under `/tmp` and the systemd helper sockets under `/run/clash-party/core-<uid>`. It requires no Python runtime or network controller port.
 
+## Compatibility
+
+One source tree builds both variants:
+
+- GNOME Shell 42: legacy entrypoints (`dist/clash-party-traffic@kaisar945.github.io-legacy.shell-extension.zip`)
+- GNOME Shell 45–50: ESM entrypoints (`dist/clash-party-traffic@kaisar945.github.io.shell-extension.zip`)
+
+Shared logic lives in `src/shared/`. The thin entrypoints in `src/esm/` and `src/legacy/` are bundled by `scripts/build.py`. The legacy package includes compiled GSettings schemas for GNOME Shell 42; the ESM package does not.
+
 ## Build and install
 
-From this directory, run `gnome-extensions pack --force --extra-source=traffic.js --extra-source=LICENSE .`. Install the resulting ZIP with `gnome-extensions install --force <zip-file>`. Log out and back in, then enable Clash Party Traffic in the Extensions app.
+Run `python3 scripts/build.py`. Install the ZIP matching your GNOME Shell version with `gnome-extensions install --force <zip-file>`, then log out and back in and enable Clash Party Traffic in the Extensions app.
 
-Each push builds the extension and checks the ZIP with shexli. Open the [Package extension workflow](https://github.com/kaisar945/gnome-extension-clash-party-traffic/actions/workflows/package.yml), select the run for your commit, and download `clash-party-traffic` under **Artifacts**. Extract the downloaded archive to get the installable `.shell-extension.zip`.
+Each push builds both ZIPs and checks them with shexli. Open the [Package extension workflow](https://github.com/kaisar945/gnome-extension-clash-party-traffic/actions/workflows/package.yml), select the run for your commit, and download `clash-party-traffic` under **Artifacts**. Extract the downloaded archive to get both installable `.shell-extension.zip` files.
 
 ## Releases
 
-Update `version-name` in `metadata.json` (for example, `1.0.1`) and push to `main`. After the package passes its checks, GitHub Actions publishes the ZIP on the [Releases page](https://github.com/kaisar945/gnome-extension-clash-party-traffic/releases) with a matching `v1.0.1` tag. Use a new major.minor.patch version for each release.
+Update `version-name` in `metadata.json` (for example, `1.0.1`) and push to `main`. After the packages pass their checks, GitHub Actions publishes both ZIPs on the [Releases page](https://github.com/kaisar945/gnome-extension-clash-party-traffic/releases) with a matching `v1.0.1` tag. Upload the ESM ZIP to extensions.gnome.org; the legacy ZIP is for GNOME Shell 42. Use a new major.minor.patch version for each release.
 
 ## License
 

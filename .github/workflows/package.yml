@@ -34,14 +34,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gnome-shell
           python -m pip install shexli==0.2.1
-      - name: Build extension ZIP
+      - name: Build extension ZIPs
         run: |
-          mkdir dist
-          gnome-extensions pack --extra-source=traffic.js --extra-source=LICENSE --out-dir=dist .
-      - name: Check extension ZIP
+          python3 scripts/build.py
+      - name: Check extension ZIPs
         run: |
-          shexli --format json dist/*.shell-extension.zip | tee "$RUNNER_TEMP/shexli.json"
-          jq -e '.summary.status == "clean"' "$RUNNER_TEMP/shexli.json"
+          for zip in dist/*.shell-extension.zip; do
+            echo "Checking $zip"
+            shexli --format json "$zip" > "$RUNNER_TEMP/shexli.json"
+            jq -e '.summary.status == "clean"' "$RUNNER_TEMP/shexli.json"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: clash-party-traffic

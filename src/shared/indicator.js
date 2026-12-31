@@ -1,13 +1,11 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type -- GNOME Shell loads plain JavaScript directly. */
 import Clutter from 'gi://Clutter'
 import GLib from 'gi://GLib'
 import St from 'gi://St'
-
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js'
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js'
-import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js'
-
-import { TrafficMonitor } from './traffic.js'
+import { createTrafficMonitor } from './traffic.js'
 
 function formatRate(bytes) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
@@ -19,21 +17,27 @@ function formatRate(bytes) {
   return `${bytes.toFixed(2)} ${units[unit]}/s`
 }
 
-export default class TrafficIndicator extends Extension {
+export class TrafficIndicator {
+  constructor({ uuid, settings }) {
+    this.uuid = uuid
+    this.settings = settings
+  }
+
   enable() {
-    this.settings = this.getSettings()
     this.placeIndicator()
     this.settingsChanged = this.settings.connect('changed', () => {
       this.syncControls()
       this.moveIndicator()
     })
-    this.monitor = new TrafficMonitor((rates) => {
-      if (rates) {
-        this.uploadLabel.text = formatRate(rates[0])
-        this.downloadLabel.text = formatRate(rates[1])
-        this.button.show()
-      } else {
-        this.button.hide()
+    this.monitor = createTrafficMonitor({
+      update: (rates) => {
+        if (rates) {
+          this.uploadLabel.text = formatRate(rates[0])
+          this.downloadLabel.text = formatRate(rates[1])
+          this.button.show()
+        } else {
+          this.button.hide()
+        }
       }
     })
     this.monitor.start()
@@ -49,20 +53,25 @@ export default class TrafficIndicator extends Extension {
       GLib.source_remove(this.menuReopenId)
       this.menuReopenId = 0
     }
-    GLib.source_remove(this.positionCheck)
-    this.positionCheck = 0
-    this.settings.disconnect(this.settingsChanged)
+    if (this.positionCheck) {
+      GLib.source_remove(this.positionCheck)
+      this.positionCheck = 0
+    }
+    if (this.settingsChanged) {
+      this.settings?.disconnect(this.settingsChanged)
+      this.settingsChanged = 0
+    }
     this.settings = null
-    this.monitor.stop()
+    this.monitor?.stop()
     this.monitor = null
-    this.uploadIcon.destroy()
-    this.uploadLabel.destroy()
-    this.downloadIcon.destroy()
-    this.downloadLabel.destroy()
-    this.display.destroy()
-    this.positionLabel.destroy()
-    this.button.destroy()
-    this.regionButtons.clear()
+    this.uploadIcon?.destroy()
+    this.uploadLabel?.destroy()
+    this.downloadIcon?.destroy()
+    this.downloadLabel?.destroy()
+    this.display?.destroy()
+    this.positionLabel?.destroy()
+    this.button?.destroy()
+    this.regionButtons?.clear()
     this.minus = null
     this.plus = null
     this.positionLabel = null
@@ -72,6 +81,8 @@ export default class TrafficIndicator extends Extension {
     this.uploadLabel = null
     this.downloadIcon = null
     this.downloadLabel = null
+    this.regionButtons = null
+    this.uuid = null
   }
 
   placeIndicator() {
