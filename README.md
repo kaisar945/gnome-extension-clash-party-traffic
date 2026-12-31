@@ -4,6 +4,14 @@ A GNOME Shell extension that shows live upload and download rates reported by a 
 
 The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s Unix sockets using GJS and Gio. It supports both direct cores under `/tmp` and the systemd helper sockets under `/run/clash-party/core-<uid>`. It requires no Python runtime or network controller port.
 
+## Screenshots
+
+Tested on GNOME Shell 45.2:
+
+![Clash Party Traffic in the GNOME 45 top bar with the settings menu open](screenshots/gnome-45-desktop.png)
+
+![Close-up of the Clash Party Traffic top bar indicator and settings menu](screenshots/gnome-45-panel-menu.png)
+
 ## Compatibility
 
 One source tree builds two artifacts with different entrypoints:
