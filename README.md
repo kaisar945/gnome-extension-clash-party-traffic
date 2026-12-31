@@ -6,12 +6,16 @@ The extension reads the local Mihomo `/traffic` endpoint through Clash Party’s
 
 ## Compatibility
 
-One source tree builds both variants:
+One source tree builds two artifacts with different entrypoints:
 
-- GNOME Shell 42–44: legacy entrypoints (`dist/clash-party-traffic@kaisar945.github.io-legacy.shell-extension.zip`)
-- GNOME Shell 45–50: ESM entrypoints (`dist/clash-party-traffic@kaisar945.github.io.shell-extension.zip`)
+| Artifact                                                             | Entrypoint              | Supported GNOME Shell  |
+| -------------------------------------------------------------------- | ----------------------- | ---------------------- |
+| `clash-party-traffic@kaisar945.github.io-legacy.shell-extension.zip` | Legacy (`imports.*`)    | 42, 43, 44             |
+| `clash-party-traffic@kaisar945.github.io.shell-extension.zip`        | ESM (`resource:///...`) | 45, 46, 47, 48, 49, 50 |
 
-Shared logic lives in `src/shared/`. The thin entrypoints in `src/esm/` and `src/legacy/` are bundled by `scripts/build.py`. The legacy package includes compiled GSettings schemas for GNOME Shell 42–44; the ESM package does not.
+Each artifact's `metadata.json` declares only its compatible `shell-version` values. The legacy artifact also includes `schemas/gschemas.compiled`; the ESM artifact omits it.
+
+Shared logic lives in `src/shared/`. The thin entrypoints in `src/esm/` and `src/legacy/` are bundled by `scripts/build.py`, which writes both ZIPs to `dist/`.
 
 ## Build and install
 
